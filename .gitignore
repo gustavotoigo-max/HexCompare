@@ -1,0 +1,9 @@
+bin/
+obj/
+app/
+tests/bin/
+tests/obj/
+*.user
+*.map
+installer/output/
+installer/publish/
