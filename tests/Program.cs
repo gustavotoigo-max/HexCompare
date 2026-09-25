@@ -41,6 +41,8 @@ internal static class Tests
                 Assert(canceled, "Cancellation");
             }
             using (var same = ComparisonEngine.Compare(first, first)) Assert(same.Different == 0, "Same file");
+            AssertReleased(first); AssertReleased(second);
+            CheckReleasedResult(first, second);
             using (var exportResult = ComparisonEngine.Compare(first, second))
             {
                 string csv = Path.Combine(Folder, "canceled.csv");
@@ -59,7 +61,12 @@ internal static class Tests
                 try { using var result = ComparisonEngine.Compare(first, second, new CancelProgress(cts), cts.Token); } catch (OperationCanceledException) { canceled = true; }
                 Assert(canceled, "Mid-comparison cancellation");
                 Assert(before.SequenceEqual(Directory.GetFiles(Path.GetTempPath(), "hexcompare-*.map").Order()), "Canceled comparison removes map");
+                AssertReleased(first); AssertReleased(second);
             }
+            bool failed = false;
+            try { using var result = ComparisonEngine.Compare(first, Path.Combine(Folder, "missing.bin")); }
+            catch (FileNotFoundException) { failed = true; }
+            Assert(failed, "Failure opening second input"); AssertReleased(first);
             string oversized = Path.Combine(Folder, "oversized.bin"); Sparse(oversized, ComparisonEngine.MaxFileSize + 1);
             bool rejected = false;
             try { using var result = ComparisonEngine.Compare(oversized, first); } catch (InvalidDataException) { rejected = true; }
@@ -74,6 +81,7 @@ internal static class Tests
                 Assert(result.Different == 1 && result.RangeCount == 1, "5 GB difference count");
                 Assert(result.Ranges().Single() == new Difference(ComparisonEngine.MaxFileSize - 1, 1), "64-bit offset");
                 Assert(result.HashA != result.HashB, "5 GB hashes differ");
+                AssertReleased(first); AssertReleased(second);
                 Console.WriteLine($"5 GB: {result.Elapsed.TotalSeconds:F2}s; working set {Environment.WorkingSet / 1024 / 1024} MiB (before {memoryBefore / 1024 / 1024} MiB)");
             }
             if (args.Contains("--ui")) UiSmoke(first, second);
@@ -116,9 +124,37 @@ internal static class Tests
         }
         string csv = Path.Combine(Folder, "report.csv"); result.ExportCsv(csv, default);
         string report = File.ReadAllText(csv); Assert(report.Contains(result.HashA) && report.Contains(result.HashB), "Export hashes"); File.Delete(csv);
-        bool locked = false;
-        try { using var write = new FileStream(first, FileMode.Open, FileAccess.Write); } catch (IOException) { locked = true; }
-        Assert(locked, "Inputs locked against writes");
+        AssertReleased(first); AssertReleased(second);
+    }
+    private static void AssertReleased(string path)
+    {
+        using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        Assert(exclusive.CanWrite, "Original released for exclusive access");
+    }
+    private static void CheckReleasedResult(string first, string second)
+    {
+        File.WriteAllBytes(first, [1, 2, 3]); File.WriteAllBytes(second, [1, 9, 3]);
+        using var result = ComparisonEngine.Compare(first, second);
+        var range = result.Ranges().Single(); string originalHash = result.HashA;
+        AssertReleased(first); AssertReleased(second);
+        Assert(result.Preview(true, range) == "02", "Preview after closing originals");
+        AssertReleased(first);
+        File.WriteAllBytes(first, [1, 8, 3]);
+        File.SetLastWriteTimeUtc(first, DateTime.UtcNow.AddMinutes(1));
+        Assert(result.Preview(true, range).StartsWith("Indisponível"), "Changed bytes are not presented as original");
+        bool changed = false;
+        try { result.ReadBytes(true, 1, 1); } catch (IOException) { changed = true; }
+        Assert(changed, "Explorer rejects modified input"); AssertReleased(first);
+        string renamed = second + ".renamed"; File.Move(second, renamed); File.Delete(renamed);
+        Assert(result.Preview(false, range).StartsWith("Indisponível"), "Removed input handled");
+        File.Delete(first);
+        Assert(result.Page(0).Items.Single() == range && result.Different == 1 && result.HashA == originalHash,
+            "Original summary survives input removal");
+        string csv = Path.Combine(Folder, "removed-inputs.csv"); result.ExportCsv(csv, default);
+        string report = File.ReadAllText(csv);
+        Assert(report.Contains(originalHash) && report.Contains("Indisponível"), "Export preserves summary with unavailable bytes");
+        File.Delete(csv);
+        File.WriteAllBytes(first, new byte[100]); File.WriteAllBytes(second, new byte[100]);
     }
     private static void UiSmoke(string first, string second)
     {
@@ -143,6 +179,7 @@ internal static class Tests
         Assert(total.Text == "Total de diferenças: 6", "UI counts individual differing bytes");
         var grid = (DataGridView)typeof(MainForm).GetField("grid", flags)!.GetValue(form)!;
         Assert(grid.Rows.Count == 4, "UI groups 6 differences into 4 intervals");
+        AssertReleased(first); AssertReleased(second);
         Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "screenshots"));
         using var bitmap = new Bitmap(form.Width, form.Height); form.DrawToBitmap(bitmap, form.ClientRectangle with { Width = form.Width, Height = form.Height });
         string shot = Path.Combine(AppContext.BaseDirectory, "screenshots", "comparison.png"); bitmap.Save(shot);

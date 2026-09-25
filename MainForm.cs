@@ -323,6 +323,17 @@ internal sealed class DetailForm : Form
     }
     private void RefreshBytes()
     {
+        try { RefreshBytesCore(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            grid.Rows.Clear();
+            position.Text = "Arquivo alterado ou indisponível. Faça uma nova comparação para consultar os bytes.";
+            previous.Enabled = next.Enabled = false;
+            MessageBox.Show(this, ex.Message, "Prévia indisponível", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+    private void RefreshBytesCore()
+    {
         int count = (int)Math.Min(256, range.Length - relativeOffset); long offset = range.Offset + relativeOffset;
         byte[] a = result.ReadBytes(true, offset, count), b = result.ReadBytes(false, offset, count);
         grid.Rows.Clear();

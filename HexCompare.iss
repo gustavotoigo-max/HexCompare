@@ -1,6 +1,6 @@
 ; Compile após publicar o aplicativo: veja README.md.
 #define MyAppName "HEX / COMPARE"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppExeName "HexCompare.exe"
 
 [Setup]

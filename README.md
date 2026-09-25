@@ -23,7 +23,7 @@ dotnet publish HexCompare.csproj -c Release --no-self-contained -o app
 & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' HexCompare.iss
 ```
 
-Saída: `installer\output\HexCompare-Setup-1.0.0.exe`.
+Saída: `installer\output\HexCompare-Setup-1.0.1.exe`.
 
 ## Usar
 
@@ -42,7 +42,8 @@ Saída: `installer\output\HexCompare-Setup-1.0.0.exe`.
 - Leituras em blocos de 1 MiB, com buffers de tamanho fixo. Não carrega arquivos inteiros na RAM.
 - Um mapa temporário de um bit por posição é mantido no diretório temporário do Windows: até **625 MB** por comparação de arquivos de 5 GB. O mapa permite listar todas as diferenças sem armazenar bilhões de objetos na memória.
 - O mapa é removido ao trocar arquivos, iniciar outra comparação ou fechar normalmente o aplicativo. Uma interrupção forçada do processo pode deixar um arquivo `hexcompare-*.map` no diretório temporário.
-- Enquanto o resultado estiver aberto, os arquivos permanecem abertos para leitura com gravação e exclusão bloqueadas, garantindo que as prévias correspondam ao que foi comparado. Fechar o aplicativo ou selecionar outros arquivos libera os originais.
+- Os arquivos originais são fechados assim que a comparação termina, inclusive em cancelamentos e falhas. Você pode editá-los, renomeá-los ou excluí-los sem fechar o resultado.
+- As prévias e o explorador reabrem o arquivo apenas durante cada leitura e o fecham imediatamente. O tamanho e a data de modificação são conferidos; se houver alteração detectada ou o arquivo estiver inacessível, os bytes aparecem como indisponíveis. Os totais, offsets e hashes da comparação original continuam disponíveis, inclusive no CSV. Faça uma nova comparação para consultar o conteúdo atualizado.
 - A navegação percorre o mapa em segundo plano. Uma página com intervalos muito longos pode demorar. A exportação completa pode gerar um CSV grande caso existam muitos intervalos; é possível cancelá-la.
 
 ## Desenvolvimento e validação
@@ -56,4 +57,4 @@ dotnet run --project tests/HexCompare.Tests.csproj -c Release -- --large --ui
 dotnet publish HexCompare.csproj -c Release --no-self-contained -o app
 ```
 
-Os testes verificam diferenças e hashes contra resultados independentes, arquivos vazios, tamanhos distintos, diferenças na fronteira de blocos, paginação, cancelamento, bloqueio dos originais, exportação e rejeição acima de 5 GB. A opção `--large` compara dois arquivos esparsos de exatamente 5 GB com uma diferença no último byte. A opção `--ui` realiza uma comparação pela interface e gera sua captura em `tests/bin/Release/net9.0-windows/screenshots`.
+Os testes verificam diferenças e hashes contra resultados independentes, arquivos vazios, tamanhos distintos, diferenças na fronteira de blocos, paginação, cancelamento, liberação dos originais, alteração e exclusão após comparar, exportação e rejeição acima de 5 GB. A opção `--large` compara dois arquivos esparsos de exatamente 5 GB com uma diferença no último byte. A opção `--ui` realiza uma comparação pela interface e gera sua captura em `tests/bin/Release/net9.0-windows/screenshots`.

@@ -21,14 +21,15 @@ public sealed class ComparisonResult : IDisposable
     public string HashA { get; }
     public string HashB { get; }
     public TimeSpan Elapsed { get; }
-    private readonly FileStream a, b;
+    private readonly DateTime lastWriteA, lastWriteB;
     private readonly string bitmapPath;
 
-    internal ComparisonResult(string pathA, string pathB, FileStream a, FileStream b, string bitmapPath,
+    internal ComparisonResult(string pathA, string pathB, long sizeA, long sizeB,
+        DateTime lastWriteA, DateTime lastWriteB, string bitmapPath,
         long different, long ranges, string hashA, string hashB, TimeSpan elapsed)
     {
-        PathA = pathA; PathB = pathB; this.a = a; this.b = b; this.bitmapPath = bitmapPath;
-        SizeA = a.Length; SizeB = b.Length;
+        PathA = Path.GetFullPath(pathA); PathB = Path.GetFullPath(pathB); this.bitmapPath = bitmapPath;
+        SizeA = sizeA; SizeB = sizeB; this.lastWriteA = lastWriteA; this.lastWriteB = lastWriteB;
         Different = different; RangeCount = ranges; HashA = hashA; HashB = hashB; Elapsed = elapsed;
     }
 
@@ -84,9 +85,15 @@ public sealed class ComparisonResult : IDisposable
 
     public byte[] ReadBytes(bool first, long offset, int count)
     {
-        var file = first ? a : b;
         count = (int)Math.Min(count, Math.Max(0, (first ? SizeA : SizeB) - offset));
         var bytes = new byte[count];
+        if (count == 0) return bytes;
+        // The result owns no original handles. Each preview closes its short-lived reader.
+        using var file = new FileStream(first ? PathA : PathB, FileMode.Open, FileAccess.Read,
+            FileShare.Read, 4096, FileOptions.RandomAccess);
+        if (file.Length != (first ? SizeA : SizeB) ||
+            File.GetLastWriteTimeUtc(file.SafeFileHandle) != (first ? lastWriteA : lastWriteB))
+            throw new IOException("O arquivo foi alterado após a comparação. Compare novamente para consultar seus bytes.");
         int read = 0;
         while (read < count)
         {
@@ -99,9 +106,14 @@ public sealed class ComparisonResult : IDisposable
 
     public string Preview(bool first, Difference difference)
     {
-        var bytes = ReadBytes(first, difference.Offset, (int)Math.Min(16, difference.Length));
-        return bytes.Length == 0 ? "— ausente —" : Convert.ToHexString(bytes).Chunk(2)
-            .Select(chars => new string(chars)).Aggregate((x, y) => x + " " + y);
+        try
+        {
+            var bytes = ReadBytes(first, difference.Offset, (int)Math.Min(16, difference.Length));
+            return bytes.Length == 0 ? "— ausente —" : Convert.ToHexString(bytes).Chunk(2)
+                .Select(chars => new string(chars)).Aggregate((x, y) => x + " " + y);
+        }
+        catch (IOException) { return "Indisponível: arquivo alterado ou inacessível"; }
+        catch (UnauthorizedAccessException) { return "Indisponível: acesso negado"; }
     }
 
     public void ExportCsv(string path, CancellationToken cancellation)
@@ -140,7 +152,6 @@ public sealed class ComparisonResult : IDisposable
 
     public void Dispose()
     {
-        a.Dispose(); b.Dispose();
         try { File.Delete(bitmapPath); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 }
@@ -160,6 +171,8 @@ public static class ComparisonEngine
             a = Open(pathA); b = Open(pathB);
             if (a.Length > MaxFileSize || b.Length > MaxFileSize)
                 throw new InvalidDataException("Cada arquivo deve ter no máximo 5 GB (5.000.000.000 bytes).");
+            long sizeA = a.Length, sizeB = b.Length;
+            DateTime lastWriteA = File.GetLastWriteTimeUtc(a.SafeFileHandle), lastWriteB = File.GetLastWriteTimeUtc(b.SafeFileHandle);
             using var shaA = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             using var shaB = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             using var map = new FileStream(bitmapPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536);
@@ -200,14 +213,18 @@ public static class ComparisonEngine
             }
             cancellation.ThrowIfCancellationRequested();
             progress?.Report(new(total, total, different, timer.Elapsed));
-            return new(pathA, pathB, a, b, bitmapPath, different, ranges,
+            return new(pathA, pathB, sizeA, sizeB, lastWriteA, lastWriteB, bitmapPath, different, ranges,
                 Convert.ToHexString(shaA.GetHashAndReset()), Convert.ToHexString(shaB.GetHashAndReset()), timer.Elapsed);
         }
         catch
         {
-            a?.Dispose(); b?.Dispose();
             try { File.Delete(bitmapPath); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             throw;
+        }
+        finally
+        {
+            // Release both originals on success, cancellation and failure, before returning.
+            a?.Dispose(); b?.Dispose();
         }
     }
 
