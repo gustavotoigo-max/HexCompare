@@ -26,11 +26,13 @@ O ícone de cada marca (`icones/nexotool.ico`, `icones/datarestore.ico`) é usad
 Para gerar novamente o instalador, a partir da pasta do projeto:
 
 ```powershell
-dotnet publish HexCompare.csproj -c Release --no-self-contained -o app
-& 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' HexCompare.iss
+dotnet publish HexCompare.csproj -c Release --no-self-contained -p:Marca=nexotool -o app
+& 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' /DMyAppVersion=1.0.1 /DMyAppMarca=nexotool HexCompare.iss
 ```
 
-Saída: `installer\output\HexCompare-Setup-1.0.1.exe`.
+Saída: `installer\output\HexCompare-Setup-1.0.1.exe`. Troque `nexotool` por `datarestore` nas duas linhas para a outra marca (apague a pasta `app` antes).
+
+A versão Nexotool vai para o site pelo fluxo **Publicar no site Nexotool** (Actions, só à mão): ele gera o instalador com a versão do `HexCompare.csproj` e cria o release `hexcompare-vX.Y.Z` no win-portal.
 
 ## Usar
 

@@ -1,6 +1,12 @@
-; Compile após publicar o aplicativo: veja README.md.
+; Compile após publicar o aplicativo na pasta app (dotnet publish -p:Marca=<marca> -o app): veja README.md.
+; Versão e marca podem vir da linha de comando: ISCC /DMyAppVersion=1.0.1 /DMyAppMarca=nexotool HexCompare.iss
 #define MyAppName "HexCompare"
-#define MyAppVersion "1.0.1"
+#ifndef MyAppVersion
+  #define MyAppVersion "1.0.1"
+#endif
+#ifndef MyAppMarca
+  #define MyAppMarca "nexotool"
+#endif
 #define MyAppExeName "HexCompare.exe"
 
 [Setup]
@@ -15,7 +21,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=installer\output
 OutputBaseFilename=HexCompare-Setup-{#MyAppVersion}
-SetupIconFile=icones\nexotool.ico
+SetupIconFile=icones\{#MyAppMarca}.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
 SolidCompression=yes
@@ -32,11 +38,9 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "desktopicon"; Description: "Criar atalho na área de trabalho"; GroupDescription: "Atalhos:"; Flags: unchecked
 
 [Files]
-Source: "app\HexCompare.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "app\HexCompare.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "app\HexCompare.deps.json"; DestDir: "{app}"; Flags: ignoreversion
-Source: "app\HexCompare.runtimeconfig.json"; DestDir: "{app}"; Flags: ignoreversion
-Source: "icones\nexotool.ico"; DestDir: "{app}"; DestName: "HexCompare.ico"; Flags: ignoreversion
+; Pasta inteira: o programa usa também a biblioteca do padrão (MarcaUi.WinForms.dll) e seus recursos.
+Source: "app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb"
+Source: "icones\{#MyAppMarca}.ico"; DestDir: "{app}"; DestName: "HexCompare.ico"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
