@@ -45,13 +45,6 @@ internal static class Captura
         {
             janela.ArquivoA.SetFile(pa); janela.ArquivoB.SetFile(pb);
             await janela.CompareAsync();
-            if (Environment.GetEnvironmentVariable("HEXDIAG") is { } diag)
-            {
-                var l = janela.TotalDiferencas;
-                var t0 = DateTime.Now;
-                string texto = l.Text;
-                File.WriteAllText(diag, $"thread={Environment.CurrentManagedThreadId} ctx={SynchronizationContext.Current?.GetType().Name} handle={l.IsHandleCreated} invoke={l.InvokeRequired} leitura={(DateTime.Now - t0).TotalMilliseconds:0}ms texto=[{texto}]");
-            }
         };
     }
 

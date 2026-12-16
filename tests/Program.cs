@@ -162,9 +162,6 @@ internal static class Tests
         b[0] = 0; b[31] ^= 1; b[32] ^= 1; b[500] ^= 255; b[501] ^= 255; b[4095] ^= 1;
         File.WriteAllBytes(first, a); File.WriteAllBytes(second, b);
         ApplicationConfiguration.Initialize();
-        // como no Application.Run: as continuações dos await voltam para esta thread (senão a seção "Diferenças",
-        // que só ganha janela ao aparecer, criaria os controles numa thread do pool, sem fila de mensagens)
-        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         using var form = new MainForm(); form.Show(); Application.DoEvents();
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
         foreach (var pair in new[] { ("fileA", first), ("fileB", second) })
@@ -172,6 +169,10 @@ internal static class Tests
             object card = typeof(MainForm).GetField(pair.Item1, flags)!.GetValue(form)!;
             card.GetType().GetMethod("SetFile", flags)!.Invoke(card, [pair.Item2]);
         }
+        // como no Application.Run: as continuações dos await voltam para esta thread. O Application.DoEvents desfaz
+        // o contexto do WinForms ao terminar; sem ele, a seção "Diferenças" (que só ganha janela ao aparecer) seria
+        // criada numa thread do pool, sem fila de mensagens, e o texto dela não poderia ser lido daqui.
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         var task = (Task)typeof(MainForm).GetMethod("CompareAsync", flags)!.Invoke(form, null)!;
         var limit = DateTime.UtcNow.AddSeconds(20);
         while (!task.IsCompleted && DateTime.UtcNow < limit)
@@ -184,7 +185,6 @@ internal static class Tests
         var status = (Label)typeof(MainForm).GetField("status", flags)!.GetValue(form)!;
         Assert(status.Text == "Arquivos diferentes", "UI result");
         var total = (Label)typeof(MainForm).GetField("totalDifferences", flags)!.GetValue(form)!;
-        Console.WriteLine($"diag: thread={Environment.CurrentManagedThreadId} ctx={SynchronizationContext.Current?.GetType().Name} handle={total.IsHandleCreated} invoke={total.InvokeRequired}");
         Assert(total.Text == "Total de diferenças: 6", "UI counts individual differing bytes (tela: " + total.Text + ")");
         var grid = (DataGridView)typeof(MainForm).GetField("grid", flags)!.GetValue(form)!;
         Assert(grid.Rows.Count == 4, "UI groups 6 differences into 4 intervals");

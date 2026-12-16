@@ -28,14 +28,12 @@ jobs:
             foreach ($tema in "claro", "escuro", "demo") {
               $extra = if ($tema -eq "demo") { @("claro", "demo") } else { @($tema) }
               $argv = @("--captura", "$PWD/capturas-ci/hexcompare-$marca-$tema.png") + $extra
-              $env:HEXDIAG = if ($tema -eq "demo") { "$PWD/capturas-ci/diag-$marca.txt" } else { $null }
               $p = Start-Process "saida/$marca/HexCompare.exe" -ArgumentList $argv -PassThru
               if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela não fechou ($marca, $tema)" }
               if (-not (Test-Path "capturas-ci/hexcompare-$marca-$tema.png")) { throw "a janela não gerou a captura ($marca, $tema)" }
             }
           }
           Get-ChildItem capturas-ci
-          Get-Content capturas-ci/diag-*.txt -ErrorAction SilentlyContinue
       - name: Capturas no log (só ao rodar à mão)
         if: always() && github.event_name == 'workflow_dispatch'
         shell: pwsh
