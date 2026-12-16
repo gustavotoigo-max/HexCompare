@@ -162,6 +162,9 @@ internal static class Tests
         b[0] = 0; b[31] ^= 1; b[32] ^= 1; b[500] ^= 255; b[501] ^= 255; b[4095] ^= 1;
         File.WriteAllBytes(first, a); File.WriteAllBytes(second, b);
         ApplicationConfiguration.Initialize();
+        // como no Application.Run: as continuações dos await voltam para esta thread (senão a seção "Diferenças",
+        // que só ganha janela ao aparecer, criaria os controles numa thread do pool, sem fila de mensagens)
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         using var form = new MainForm(); form.Show(); Application.DoEvents();
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
         foreach (var pair in new[] { ("fileA", first), ("fileB", second) })

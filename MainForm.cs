@@ -171,7 +171,7 @@ public sealed class MainForm : JanelaPadrao
 
         // ---- seção Diferenças: Resultados
         var resultados = AdicionarSecao("Diferenças");
-        TituloPagina(resultados, "Diferenças", "Intervalos de bytes diferentes, pelo offset. Dois cliques num intervalo abrem os bytes.");
+        TituloPagina(resultados, "Diferenças", "Intervalos de bytes diferentes, pelo offset, com prévia de até 16 bytes. Dois cliques num intervalo abrem os bytes.");
         var cartao = new Cartao("Resultado");
         cartao.Controls.Add(totalDifferences);
         cartao.Controls.Add(countLabel);
@@ -183,7 +183,6 @@ public sealed class MainForm : JanelaPadrao
         export.Margin = new Padding(eb, 0, 0, 0);
         next.Margin = new Padding(eb, 0, 0, 0); previous.Margin = Padding.Empty;
         paginas.Controls.Add(export); paginas.Controls.Add(next); paginas.Controls.Add(previous); paginas.Controls.Add(pageLabel);
-        rodape.Controls.Add(new Label { Text = "Prévia de até 16 bytes por intervalo", Tag = "dica", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft });
         rodape.Controls.Add(paginas);
         cartao.Controls.Add(rodape);
         resultados.Controls.Add(cartao);
@@ -297,17 +296,11 @@ public sealed class MainForm : JanelaPadrao
             progressText.Text = $"{SizeText(result.Total)} comparados  ·  {result.Elapsed.TotalSeconds:0.00} s  ·  SHA-256 calculado para os dois arquivos";
             Rodape.Status.Text = status.Text;
             await PopulatePageAsync();
-            Diag("antes");
             if (result.Different > 0) Menu.Selecionar(1);   // mostra a lista de diferenças
-            Diag("depois");
-            var t = new System.Windows.Forms.Timer { Interval = 1000 };
-            int n = 0;
-            t.Tick += (_, _) => { Diag("tick " + n + " " + DateTime.Now.ToString("HH:mm:ss.fff")); if (++n > 25) t.Dispose(); };
-            if (Environment.GetEnvironmentVariable("HEXDIAG") == "1") t.Start();
         }
         catch (OperationCanceledException) { Reset(); status.Text = "Comparação cancelada"; empty.Text = "A comparação foi cancelada. Você pode começar de novo."; progressText.Text = "Nenhum resultado parcial foi mantido."; }
         catch (Exception ex) { Reset(); status.Text = "Não foi possível concluir"; empty.Text = "Confira os arquivos e tente de novo."; progressText.Text = "Comparação não concluída."; ShowError(ex); }
-        finally { busy = false; cancellation?.Dispose(); cancellation = null; UpdateButtons(); Diag("fim " + DateTime.Now.ToString("HH:mm:ss.fff")); if (closeRequested) Close(); }
+        finally { busy = false; cancellation?.Dispose(); cancellation = null; UpdateButtons(); if (closeRequested) Close(); }
     }
 
     private async Task PopulatePageAsync()
@@ -352,8 +345,6 @@ public sealed class MainForm : JanelaPadrao
         catch (Exception ex) { Rodape.Status.Text = "Pronto"; ShowError(ex); }
         finally { busy = false; cancellation?.Dispose(); cancellation = null; UpdateButtons(); if (closeRequested) Close(); }
     }
-
-    private void Diag(string m) { if (Environment.GetEnvironmentVariable("HEXDIAG") == "1") Console.WriteLine($"DIAG {m}: [{totalDifferences.Text}] h={totalDifferences.IsHandleCreated} cache={typeof(Control).GetField("_text", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(totalDifferences)} res={result?.Different}"); }
 
     private void ShowError(Exception exception) => Dialogo.Aviso(this, "Não foi possível concluir", exception.Message);
 }

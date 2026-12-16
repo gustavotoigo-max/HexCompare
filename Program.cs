@@ -55,7 +55,7 @@ internal static class Captura
         janela.Location = Point.Empty;
         janela.Shown += (_, _) =>
         {
-            var t = new System.Windows.Forms.Timer { Interval = Environment.GetEnvironmentVariable("HEXDIAG") == "1" ? 25000 : 1500 };
+            var t = new System.Windows.Forms.Timer { Interval = 1500 };
             t.Tick += (_, _) =>
             {
                 t.Dispose();

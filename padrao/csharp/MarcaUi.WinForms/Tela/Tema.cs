@@ -257,6 +257,9 @@ public static class Tema
         g.RowTemplate.Height = Padrao.Int("tabela", "linha");
         g.ColumnHeadersDefaultCellStyle.BackColor = C("superficie");
         g.ColumnHeadersDefaultCellStyle.ForeColor = C("texto-suave");
+        // cabeçalho não muda de cor com a célula selecionada
+        g.ColumnHeadersDefaultCellStyle.SelectionBackColor = C("superficie");
+        g.ColumnHeadersDefaultCellStyle.SelectionForeColor = C("texto-suave");
         g.ColumnHeadersDefaultCellStyle.Font = Secundario;
         g.DefaultCellStyle.BackColor = C("superficie");
         g.DefaultCellStyle.ForeColor = C("texto");
