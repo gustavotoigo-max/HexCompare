@@ -68,6 +68,7 @@ jobs:
           GH_TOKEN: ${{ secrets.WIN_PORTAL_RELEASES_TOKEN }}
         run: |
           if (-not $env:TOKEN_SITE) { throw "Falta o segredo WIN_PORTAL_RELEASES_TOKEN neste repositório." }
+          if ($env:VERSAO -notmatch '^\d+\.\d+\.\d+$') { throw "A versão $env:VERSAO não é X.Y.Z: versão de teste não vai para o site." }
           $tag = "$env:PRODUTO-v$env:VERSAO"
           gh release view $tag --repo gustavotoigo-max/win-portal 2>$null
           if ($LASTEXITCODE -eq 0) { throw "A versão $tag já está publicada no site. Suba o número da versão." }
