@@ -42,7 +42,8 @@ public static class Tema
         Marca = Padrao.Carregar(EscuroAgora());
     }
 
-    public static void Definir(Modo modo)
+    /// <param name="aplicar">false: só troca as cores (o programa reaplica nos seus controles; usado por quem tem tema próprio).</param>
+    public static void Definir(Modo modo, bool aplicar = true)
     {
         Escolha = modo;
         try
@@ -52,7 +53,7 @@ public static class Tema
         }
         catch { }
         Marca = Padrao.Carregar(EscuroAgora());
-        foreach (Form f in Application.OpenForms) Aplicar(f);
+        if (aplicar) foreach (Form f in Application.OpenForms) Aplicar(f);
         Mudou?.Invoke();
     }
 
@@ -257,6 +258,9 @@ public static class Tema
         g.RowTemplate.Height = Padrao.Int("tabela", "linha");
         g.ColumnHeadersDefaultCellStyle.BackColor = C("superficie");
         g.ColumnHeadersDefaultCellStyle.ForeColor = C("texto-suave");
+        // cabeçalho não muda de cor com a célula selecionada
+        g.ColumnHeadersDefaultCellStyle.SelectionBackColor = C("superficie");
+        g.ColumnHeadersDefaultCellStyle.SelectionForeColor = C("texto-suave");
         g.ColumnHeadersDefaultCellStyle.Font = Secundario;
         g.DefaultCellStyle.BackColor = C("superficie");
         g.DefaultCellStyle.ForeColor = C("texto");

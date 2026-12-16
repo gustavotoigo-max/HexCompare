@@ -169,14 +169,23 @@ internal static class Tests
             object card = typeof(MainForm).GetField(pair.Item1, flags)!.GetValue(form)!;
             card.GetType().GetMethod("SetFile", flags)!.Invoke(card, [pair.Item2]);
         }
+        // como no Application.Run: as continuações dos await voltam para esta thread. O Application.DoEvents desfaz
+        // o contexto do WinForms ao terminar; sem ele, a seção "Diferenças" (que só ganha janela ao aparecer) seria
+        // criada numa thread do pool, sem fila de mensagens, e o texto dela não poderia ser lido daqui.
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         var task = (Task)typeof(MainForm).GetMethod("CompareAsync", flags)!.Invoke(form, null)!;
         var limit = DateTime.UtcNow.AddSeconds(20);
-        while (!task.IsCompleted && DateTime.UtcNow < limit) { Application.DoEvents(); Thread.Sleep(10); }
+        while (!task.IsCompleted && DateTime.UtcNow < limit)
+        {
+            var antes = DateTime.UtcNow;
+            Application.DoEvents(); Thread.Sleep(10);
+            if (DateTime.UtcNow - antes > TimeSpan.FromSeconds(1)) Console.WriteLine($"Aviso: a janela ficou {(DateTime.UtcNow - antes).TotalSeconds:0.0} s sem responder.");
+        }
         Assert(task.IsCompletedSuccessfully, "UI comparison completes");
         var status = (Label)typeof(MainForm).GetField("status", flags)!.GetValue(form)!;
         Assert(status.Text == "Arquivos diferentes", "UI result");
         var total = (Label)typeof(MainForm).GetField("totalDifferences", flags)!.GetValue(form)!;
-        Assert(total.Text == "Total de diferenças: 6", "UI counts individual differing bytes");
+        Assert(total.Text == "Total de diferenças: 6", "UI counts individual differing bytes (tela: " + total.Text + ")");
         var grid = (DataGridView)typeof(MainForm).GetField("grid", flags)!.GetValue(form)!;
         Assert(grid.Rows.Count == 4, "UI groups 6 differences into 4 intervals");
         AssertReleased(first); AssertReleased(second);

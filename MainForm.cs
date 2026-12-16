@@ -40,13 +40,17 @@ internal static class Grade
     /// <summary>A grade ocupa a altura que sobra na página (no mínimo 240), sem rolar a página.</summary>
     public static void Preencher(Pilha pagina, Control painel)
     {
+        bool ajustando = false;
         void Ajustar()
         {
-            if (pagina.Parent is not { } rolagem || !rolagem.Visible) return;
+            if (ajustando || pagina.Parent is not { } rolagem || !rolagem.Visible) return;
+            // altura externa da rolagem: não muda quando a barra de rolagem aparece ou some (sem vai e vem)
             int margens = (int)Padrao.Item(0, "conteudo", "margem") + (int)Padrao.Item(2, "conteudo", "margem");
             int resto = pagina.Height - painel.Height;
-            int altura = Math.Max(240, rolagem.ClientSize.Height - margens - resto);
-            if (altura != painel.Height) painel.Height = altura;
+            int altura = Math.Max(240, rolagem.Height - margens - resto - 1);
+            if (altura == painel.Height) return;
+            ajustando = true;
+            try { painel.Height = altura; } finally { ajustando = false; }
         }
         if (pagina.Parent is { } r) { r.Resize += (_, _) => Ajustar(); r.VisibleChanged += (_, _) => Ajustar(); }
         pagina.SizeChanged += (_, _) => Ajustar();
@@ -60,8 +64,8 @@ internal sealed class FileCard : Cartao
     public event Action? Changed;
     private readonly string _titulo;
     private readonly Label filename = new() { Text = "Nenhum arquivo escolhido", Tag = "tituloDialogo", AutoSize = true, AutoEllipsis = true };
-    private readonly Label detail = new() { Text = "Qualquer extensão · até 5 GB", Tag = "secundario", AutoSize = true };
-    private readonly Label pathLabel = new() { Text = "Escolha um arquivo ou arraste-o para este cartão.", Tag = "dica", AutoSize = true, AutoEllipsis = true };
+    private readonly Label detail = new() { Text = "Qualquer extensão, até 5 GB. Escolha ou arraste o arquivo para cá.", Tag = "secundario", AutoSize = true };
+    private readonly Label pathLabel = new() { Tag = "dica", AutoSize = true, Visible = false };
     private readonly Button choose = new() { Text = "Escolher arquivo", AutoSize = true };
     private readonly ToolTip tooltip = new();
 
@@ -82,7 +86,7 @@ internal sealed class FileCard : Cartao
         DragDrop += (_, e) => { if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length == 1) SetFile(files[0]); };
     }
 
-    private void SetFile(string path)
+    internal void SetFile(string path)
     {
         try
         {
@@ -91,7 +95,7 @@ internal sealed class FileCard : Cartao
             if (file.Length > ComparisonEngine.MaxFileSize) throw new IOException("O limite por arquivo é 5 GB (5.000.000.000 bytes).");
             FilePath = file.FullName; filename.Text = file.Name;
             detail.Text = $"{MainForm.SizeText(file.Length)}  ·  {file.Length:N0} bytes";
-            pathLabel.Text = file.FullName; tooltip.SetToolTip(pathLabel, file.FullName); tooltip.SetToolTip(filename, file.Name);
+            pathLabel.Text = file.FullName; pathLabel.Visible = true; tooltip.SetToolTip(pathLabel, file.FullName); tooltip.SetToolTip(filename, file.Name);
             Changed?.Invoke();
         }
         catch (Exception ex) { Dialogo.Aviso(FindForm(), "Não foi possível escolher o " + _titulo.ToLowerInvariant(), ex.Message); }
@@ -109,6 +113,8 @@ public sealed class MainForm : JanelaPadrao
     private enum Estado { Neutro, Andamento, Iguais, Diferentes }
 
     private readonly FileCard fileA = new("Arquivo A"), fileB = new("Arquivo B");
+    internal FileCard ArquivoA => fileA;
+    internal FileCard ArquivoB => fileB;
     private readonly Button compare = new() { Text = "Comparar arquivos", Tag = "primario", AutoSize = true };
     private readonly Button cancel = new() { Text = "Cancelar", AutoSize = true };
     private readonly Button export = new() { Text = "Exportar CSV", AutoSize = true };
@@ -169,22 +175,18 @@ public sealed class MainForm : JanelaPadrao
 
         // ---- seção Diferenças: Resultados
         var resultados = AdicionarSecao("Diferenças");
-        TituloPagina(resultados, "Diferenças", "Intervalos de bytes diferentes, pelo offset. Dois cliques num intervalo abrem os bytes.");
+        TituloPagina(resultados, "Diferenças", "Intervalos de bytes diferentes, pelo offset, com prévia de até 16 bytes. Dois cliques num intervalo abrem os bytes.");
         var cartao = new Cartao("Resultado");
-        var topo = new Panel { Height = 44, Margin = Padding.Empty };
-        var titulos = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = Padding.Empty };
-        totalDifferences.Margin = new Padding(0, 0, 0, 2); countLabel.Margin = Padding.Empty;
-        titulos.Controls.Add(totalDifferences); titulos.Controls.Add(countLabel);
-        export.Dock = DockStyle.Right;
-        topo.Controls.Add(titulos); topo.Controls.Add(export);
-        cartao.Controls.Add(topo);
+        cartao.Controls.Add(totalDifferences);
+        cartao.Controls.Add(countLabel);
         var painelGrade = Grade.ComAviso(grid, empty);
         cartao.Controls.Add(painelGrade);
         var rodape = new Panel { Height = Padrao.Int("controles", "altura"), Margin = Padding.Empty };
         var paginas = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Margin = Padding.Empty };
-        next.Margin = new Padding(Padrao.Int("controles", "entre-botoes"), 0, 0, 0); previous.Margin = Padding.Empty;
-        paginas.Controls.Add(next); paginas.Controls.Add(previous); paginas.Controls.Add(pageLabel);
-        rodape.Controls.Add(new Label { Text = "Prévia de até 16 bytes por intervalo · 100 intervalos por página", Tag = "dica", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft });
+        int eb = Padrao.Int("controles", "entre-botoes");
+        export.Margin = new Padding(eb, 0, 0, 0);
+        next.Margin = new Padding(eb, 0, 0, 0); previous.Margin = Padding.Empty;
+        paginas.Controls.Add(export); paginas.Controls.Add(next); paginas.Controls.Add(previous); paginas.Controls.Add(pageLabel);
         rodape.Controls.Add(paginas);
         cartao.Controls.Add(rodape);
         resultados.Controls.Add(cartao);
@@ -271,7 +273,7 @@ public sealed class MainForm : JanelaPadrao
         UpdateButtons();
     }
 
-    private async Task CompareAsync()
+    internal async Task CompareAsync()
     {
         Reset(); busy = true; cancellation = new CancellationTokenSource(); UpdateButtons();
         status.Text = "Comparando e calculando o SHA-256…"; Definir(Estado.Andamento);
@@ -279,6 +281,8 @@ public sealed class MainForm : JanelaPadrao
         empty.Text = "Lendo os arquivos em blocos. Aguarde…";
         var reporter = new Progress<ComparisonProgress>(p =>
         {
+            // o Progress entrega pela fila da janela: um aviso atrasado não pode sobrescrever o resultado final
+            if (result != null || !busy) return;
             progressBar.Valor = p.Total == 0 ? 1 : (double)p.Processed / p.Total;
             totalDifferences.Text = $"Total de diferenças: {p.Different:N0}";
             countLabel.Text = "Contagem em andamento · cada byte diferente conta como 1 diferença";
