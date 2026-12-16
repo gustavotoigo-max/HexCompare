@@ -279,6 +279,8 @@ public sealed class MainForm : JanelaPadrao
         empty.Text = "Lendo os arquivos em blocos. Aguarde…";
         var reporter = new Progress<ComparisonProgress>(p =>
         {
+            // o Progress entrega pela fila da janela: um aviso atrasado não pode sobrescrever o resultado final
+            if (result != null || !busy) return;
             progressBar.Valor = p.Total == 0 ? 1 : (double)p.Processed / p.Total;
             totalDifferences.Text = $"Total de diferenças: {p.Different:N0}";
             countLabel.Text = "Contagem em andamento · cada byte diferente conta como 1 diferença";
