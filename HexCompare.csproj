@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Marca na compilação: dotnet build -p:Marca=nexotool (padrão) ou -p:Marca=datarestore. Ver padrao/LEIA-ME.md. -->
+  <Import Project="padrao\csharp\MarcaUi.props" />
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0-windows</TargetFramework>
@@ -6,9 +8,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>HexCompare</AssemblyName>
+    <Product>HexCompare</Product>
     <Version>1.0.1</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>compare.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- a biblioteca do padrão e os testes têm projetos próprios -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);padrao\**;tests\**;icones\**</DefaultItemExcludes>
   </PropertyGroup>
-  <ItemGroup><Compile Remove="tests\**\*.cs" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="padrao\csharp\MarcaUi.WinForms\MarcaUi.WinForms.csproj" />
+  </ItemGroup>
 </Project>

@@ -1,6 +1,13 @@
-# HEX / COMPARE
+# HexCompare
 
-Comparador desktop para Windows, com tema escuro e verde inspirado no Spotify. Os arquivos são processados localmente, sem upload e sem conexão com serviços externos.
+Comparador de arquivos byte a byte para Windows. Os arquivos são processados localmente, sem upload e sem conexão com serviços externos.
+
+O programa segue o padrão de janela comum aos softwares Nexotool e Datarestore (`padrao/`, cópia dos repositórios de identidade visual). Há duas versões com as mesmas funções, escolhidas na compilação:
+
+- **Nexotool** (`-p:Marca=nexotool`, padrão): vai para o site Nexotool.
+- **Datarestore** (`-p:Marca=datarestore`): fica neste repositório; atualiza pelos releases `vX.Y.Z` daqui.
+
+As duas se atualizam sozinhas (faixa abaixo do cabeçalho). O ícone de cada versão fica em `icones/<marca>.ico`.
 
 ## Abrir
 
@@ -14,7 +21,7 @@ O script **`HexCompare.iss`** cria o instalador com Inno Setup 6. Ele instala pa
 
 Se o componente estiver ausente, o instalador informa a versão necessária (**9.0.x, Desktop Runtime, Windows x64**) e oferece abrir a página oficial no navegador. Instale a atualização mais recente da versão 9.0 e execute novamente o instalador do comparador. A instalação do aplicativo só prossegue quando o runtime é detectado. Em instalação silenciosa, a ausência do componente encerra a instalação sem abrir o navegador; use `/LOG` para registrar a orientação.
 
-O ícone `compare.ico` foi convertido do `compare.png` fornecido e é usado no executável, na janela, nos atalhos e no instalador. A imagem original tem 24 × 24 pixels.
+O ícone de cada marca (`icones/nexotool.ico`, `icones/datarestore.ico`) é usado no executável, na janela, nos atalhos e no instalador.
 
 Para gerar novamente o instalador, a partir da pasta do projeto:
 
@@ -51,7 +58,8 @@ Saída: `installer\output\HexCompare-Setup-1.0.1.exe`.
 Requer .NET SDK 9 com suporte a Windows Desktop.
 
 ```powershell
-dotnet build HexCompare.csproj -c Release
+dotnet build HexCompare.csproj -c Release -p:Marca=nexotool
+dotnet build HexCompare.csproj -c Release -p:Marca=datarestore
 dotnet run --project tests/HexCompare.Tests.csproj -c Release
 dotnet run --project tests/HexCompare.Tests.csproj -c Release -- --large --ui
 dotnet publish HexCompare.csproj -c Release --no-self-contained -o app

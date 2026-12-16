@@ -1,5 +1,5 @@
 ; Compile após publicar o aplicativo: veja README.md.
-#define MyAppName "HEX / COMPARE"
+#define MyAppName "HexCompare"
 #define MyAppVersion "1.0.1"
 #define MyAppExeName "HexCompare.exe"
 
@@ -8,14 +8,14 @@ AppId={{C9F6E377-955B-44CE-A1AC-9D5E1AE9AA34}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 DefaultDirName={localappdata}\Programs\HexCompare
-DefaultGroupName=HEX COMPARE
+DefaultGroupName=HexCompare
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=installer\output
 OutputBaseFilename=HexCompare-Setup-{#MyAppVersion}
-SetupIconFile=compare.ico
+SetupIconFile=icones\nexotool.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
 SolidCompression=yes
@@ -36,15 +36,15 @@ Source: "app\HexCompare.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app\HexCompare.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app\HexCompare.deps.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app\HexCompare.runtimeconfig.json"; DestDir: "{app}"; Flags: ignoreversion
-Source: "compare.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "icones\nexotool.ico"; DestDir: "{app}"; DestName: "HexCompare.ico"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\HEX COMPARE"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\compare.ico"
-Name: "{autodesktop}\HEX COMPARE"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\compare.ico"; Tasks: desktopicon
+Name: "{group}\HexCompare"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\HexCompare.ico"
+Name: "{autodesktop}\HexCompare"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\HexCompare.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Abrir HEX / COMPARE"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "Abrir HexCompare"; Flags: nowait postinstall skipifsilent
 
 [Code]
 // Verifica o runtime de desktop x64, não apenas o runtime de console.
@@ -83,10 +83,10 @@ begin
   if not Result then
   begin
     DownloadUrl := 'https://dotnet.microsoft.com/pt-br/download/dotnet/9.0';
-    RequirementMessage := 'O HEX / COMPARE precisa do .NET Desktop Runtime 9 (versão 9.0.x), Windows x64.' + #13#10 +
+    RequirementMessage := 'O HexCompare precisa do .NET Desktop Runtime 9 (versão 9.0.x), Windows x64.' + #13#10 +
       'Esse componente não foi encontrado no computador.' + #13#10 + #13#10 +
       'Na página oficial, escolha .NET Desktop Runtime, Windows, x64 e instale a atualização mais recente da versão 9.0.' + #13#10 +
-      'Depois, execute novamente o instalador do HEX / COMPARE.';
+      'Depois, execute novamente o instalador do HexCompare.';
     if WizardSilent then
     begin
       Log(RequirementMessage + ' Download: ' + DownloadUrl);
