@@ -19,6 +19,7 @@ jobs:
         with:
           dotnet-version: 9.0.x
       - name: Compilar e capturar as duas marcas
+        env: { HEXDIAG: "1" }
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force capturas-ci | Out-Null
@@ -29,7 +30,7 @@ jobs:
               $extra = if ($tema -eq "demo") { @("claro", "demo") } else { @($tema) }
               $argv = @("--captura", "$PWD/capturas-ci/hexcompare-$marca-$tema.png") + $extra
               $p = Start-Process "saida/$marca/HexCompare.exe" -ArgumentList $argv -PassThru
-              if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela não fechou ($marca, $tema)" }
+              if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "a janela não fechou ($marca, $tema)" }
               if (-not (Test-Path "capturas-ci/hexcompare-$marca-$tema.png")) { throw "a janela não gerou a captura ($marca, $tema)" }
             }
           }

@@ -300,10 +300,14 @@ public sealed class MainForm : JanelaPadrao
             Diag("antes");
             if (result.Different > 0) Menu.Selecionar(1);   // mostra a lista de diferenças
             Diag("depois");
+            var t = new System.Windows.Forms.Timer { Interval = 1000 };
+            int n = 0;
+            t.Tick += (_, _) => { Diag("tick " + n + " " + DateTime.Now.ToString("HH:mm:ss.fff")); if (++n > 25) t.Dispose(); };
+            if (Environment.GetEnvironmentVariable("HEXDIAG") == "1") t.Start();
         }
         catch (OperationCanceledException) { Reset(); status.Text = "Comparação cancelada"; empty.Text = "A comparação foi cancelada. Você pode começar de novo."; progressText.Text = "Nenhum resultado parcial foi mantido."; }
         catch (Exception ex) { Reset(); status.Text = "Não foi possível concluir"; empty.Text = "Confira os arquivos e tente de novo."; progressText.Text = "Comparação não concluída."; ShowError(ex); }
-        finally { busy = false; cancellation?.Dispose(); cancellation = null; UpdateButtons(); if (closeRequested) Close(); }
+        finally { busy = false; cancellation?.Dispose(); cancellation = null; UpdateButtons(); Diag("fim " + DateTime.Now.ToString("HH:mm:ss.fff")); if (closeRequested) Close(); }
     }
 
     private async Task PopulatePageAsync()
