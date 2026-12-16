@@ -64,8 +64,8 @@ internal sealed class FileCard : Cartao
     public event Action? Changed;
     private readonly string _titulo;
     private readonly Label filename = new() { Text = "Nenhum arquivo escolhido", Tag = "tituloDialogo", AutoSize = true, AutoEllipsis = true };
-    private readonly Label detail = new() { Text = "Qualquer extensão · até 5 GB", Tag = "secundario", AutoSize = true };
-    private readonly Label pathLabel = new() { Text = "Escolha um arquivo ou arraste-o para este cartão.", Tag = "dica", AutoSize = true, AutoEllipsis = true };
+    private readonly Label detail = new() { Text = "Qualquer extensão, até 5 GB. Escolha ou arraste o arquivo para cá.", Tag = "secundario", AutoSize = true };
+    private readonly Label pathLabel = new() { Tag = "dica", AutoSize = true, Visible = false };
     private readonly Button choose = new() { Text = "Escolher arquivo", AutoSize = true };
     private readonly ToolTip tooltip = new();
 
@@ -95,7 +95,7 @@ internal sealed class FileCard : Cartao
             if (file.Length > ComparisonEngine.MaxFileSize) throw new IOException("O limite por arquivo é 5 GB (5.000.000.000 bytes).");
             FilePath = file.FullName; filename.Text = file.Name;
             detail.Text = $"{MainForm.SizeText(file.Length)}  ·  {file.Length:N0} bytes";
-            pathLabel.Text = file.FullName; tooltip.SetToolTip(pathLabel, file.FullName); tooltip.SetToolTip(filename, file.Name);
+            pathLabel.Text = file.FullName; pathLabel.Visible = true; tooltip.SetToolTip(pathLabel, file.FullName); tooltip.SetToolTip(filename, file.Name);
             Changed?.Invoke();
         }
         catch (Exception ex) { Dialogo.Aviso(FindForm(), "Não foi possível escolher o " + _titulo.ToLowerInvariant(), ex.Message); }
