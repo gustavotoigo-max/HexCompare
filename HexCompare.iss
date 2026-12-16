@@ -8,12 +8,21 @@
   #define MyAppMarca "nexotool"
 #endif
 #define MyAppExeName "HexCompare.exe"
+; Cada marca tem o próprio AppId e a própria pasta (a Nexotool em Programs\Nexotool): as duas podem ficar
+; instaladas no mesmo computador. A Datarestore mantém o AppId e a pasta de antes, para atualizar as instalações existentes.
+#if MyAppMarca == "datarestore"
+  #define MyAppId "{{C9F6E377-955B-44CE-A1AC-9D5E1AE9AA34}"
+  #define MyAppDir "{localappdata}\Programs\{#MyAppName}"
+#else
+  #define MyAppId "{{C8A6C50F-30A4-4740-99A3-590E774C535B}"
+  #define MyAppDir "{localappdata}\Programs\Nexotool\{#MyAppName}"
+#endif
 
 [Setup]
-AppId={{C9F6E377-955B-44CE-A1AC-9D5E1AE9AA34}
+AppId={#MyAppId}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-DefaultDirName={localappdata}\Programs\HexCompare
+DefaultDirName={#MyAppDir}
 DefaultGroupName=HexCompare
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
