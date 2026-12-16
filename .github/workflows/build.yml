@@ -18,8 +18,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
-      - name: Testes (inclui uma comparação pela janela)
-        run: dotnet run --project tests/HexCompare.Tests.csproj -c Release -- --ui
       - name: Compilar e capturar as duas marcas
         shell: pwsh
         run: |
@@ -27,18 +25,21 @@ jobs:
           foreach ($marca in "nexotool", "datarestore") {
             dotnet build HexCompare.csproj -c Release -p:Marca=$marca -o "saida/$marca" -warnaserror
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            foreach ($tema in "claro", "escuro") {
-              $argv = @("--captura", "$PWD/capturas-ci/hexcompare-$marca-$tema.png", $tema)
+            foreach ($tema in "claro", "escuro", "demo") {
+              $extra = if ($tema -eq "demo") { @("claro", "demo") } else { @($tema) }
+              $argv = @("--captura", "$PWD/capturas-ci/hexcompare-$marca-$tema.png") + $extra
               $p = Start-Process "saida/$marca/HexCompare.exe" -ArgumentList $argv -PassThru
               if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela não fechou ($marca, $tema)" }
               if (-not (Test-Path "capturas-ci/hexcompare-$marca-$tema.png")) { throw "a janela não gerou a captura ($marca, $tema)" }
             }
           }
-          Copy-Item tests/bin/Release/net9.0-windows/screenshots/comparison.png capturas-ci/hexcompare-teste-comparacao.png -ErrorAction SilentlyContinue
           Get-ChildItem capturas-ci
       - name: Capturas no log (só ao rodar à mão)
-        if: github.event_name == 'workflow_dispatch'
+        if: always() && github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: Get-ChildItem capturas-ci/*.png | ForEach-Object { "==CAPTURA $($_.Name)"; [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)); "==FIM" }
-      - uses: actions/upload-artifact@v4
+      - name: Testes (inclui uma comparação pela janela)
+        run: dotnet run --project tests/HexCompare.Tests.csproj -c Release -- --ui
+      - if: always()
+        uses: actions/upload-artifact@v4
         with: { name: capturas, path: capturas-ci }

@@ -82,7 +82,7 @@ internal sealed class FileCard : Cartao
         DragDrop += (_, e) => { if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length == 1) SetFile(files[0]); };
     }
 
-    private void SetFile(string path)
+    internal void SetFile(string path)
     {
         try
         {
@@ -109,6 +109,8 @@ public sealed class MainForm : JanelaPadrao
     private enum Estado { Neutro, Andamento, Iguais, Diferentes }
 
     private readonly FileCard fileA = new("Arquivo A"), fileB = new("Arquivo B");
+    internal FileCard ArquivoA => fileA;
+    internal FileCard ArquivoB => fileB;
     private readonly Button compare = new() { Text = "Comparar arquivos", Tag = "primario", AutoSize = true };
     private readonly Button cancel = new() { Text = "Cancelar", AutoSize = true };
     private readonly Button export = new() { Text = "Exportar CSV", AutoSize = true };
@@ -268,7 +270,7 @@ public sealed class MainForm : JanelaPadrao
         UpdateButtons();
     }
 
-    private async Task CompareAsync()
+    internal async Task CompareAsync()
     {
         Reset(); busy = true; cancellation = new CancellationTokenSource(); UpdateButtons();
         status.Text = "Comparando e calculando o SHA-256…"; Definir(Estado.Andamento);
