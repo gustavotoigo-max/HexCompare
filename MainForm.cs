@@ -297,7 +297,9 @@ public sealed class MainForm : JanelaPadrao
             progressText.Text = $"{SizeText(result.Total)} comparados  ·  {result.Elapsed.TotalSeconds:0.00} s  ·  SHA-256 calculado para os dois arquivos";
             Rodape.Status.Text = status.Text;
             await PopulatePageAsync();
+            Diag("antes");
             if (result.Different > 0) Menu.Selecionar(1);   // mostra a lista de diferenças
+            Diag("depois");
         }
         catch (OperationCanceledException) { Reset(); status.Text = "Comparação cancelada"; empty.Text = "A comparação foi cancelada. Você pode começar de novo."; progressText.Text = "Nenhum resultado parcial foi mantido."; }
         catch (Exception ex) { Reset(); status.Text = "Não foi possível concluir"; empty.Text = "Confira os arquivos e tente de novo."; progressText.Text = "Comparação não concluída."; ShowError(ex); }
@@ -346,6 +348,8 @@ public sealed class MainForm : JanelaPadrao
         catch (Exception ex) { Rodape.Status.Text = "Pronto"; ShowError(ex); }
         finally { busy = false; cancellation?.Dispose(); cancellation = null; UpdateButtons(); if (closeRequested) Close(); }
     }
+
+    private void Diag(string m) { if (Environment.GetEnvironmentVariable("HEXDIAG") == "1") Console.WriteLine($"DIAG {m}: [{totalDifferences.Text}] h={totalDifferences.IsHandleCreated} cache={typeof(Control).GetField("_text", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(totalDifferences)} res={result?.Different}"); }
 
     private void ShowError(Exception exception) => Dialogo.Aviso(this, "Não foi possível concluir", exception.Message);
 }

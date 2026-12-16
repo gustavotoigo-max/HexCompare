@@ -39,6 +39,7 @@ jobs:
         shell: pwsh
         run: Get-ChildItem capturas-ci/*.png | ForEach-Object { "==CAPTURA $($_.Name)"; [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)); "==FIM" }
       - name: Testes (inclui uma comparação pela janela)
+        env: { HEXDIAG: "1" }
         run: dotnet run --project tests/HexCompare.Tests.csproj -c Release -- --ui
       - if: always()
         uses: actions/upload-artifact@v4
