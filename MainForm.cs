@@ -115,6 +115,7 @@ public sealed class MainForm : JanelaPadrao
     private readonly FileCard fileA = new("Arquivo A"), fileB = new("Arquivo B");
     internal FileCard ArquivoA => fileA;
     internal FileCard ArquivoB => fileB;
+    internal Label TotalDiferencas => totalDifferences;
     private readonly Button compare = new() { Text = "Comparar arquivos", Tag = "primario", AutoSize = true };
     private readonly Button cancel = new() { Text = "Cancelar", AutoSize = true };
     private readonly Button export = new() { Text = "Exportar CSV", AutoSize = true };

@@ -184,6 +184,7 @@ internal static class Tests
         var status = (Label)typeof(MainForm).GetField("status", flags)!.GetValue(form)!;
         Assert(status.Text == "Arquivos diferentes", "UI result");
         var total = (Label)typeof(MainForm).GetField("totalDifferences", flags)!.GetValue(form)!;
+        Console.WriteLine($"diag: thread={Environment.CurrentManagedThreadId} ctx={SynchronizationContext.Current?.GetType().Name} handle={total.IsHandleCreated} invoke={total.InvokeRequired}");
         Assert(total.Text == "Total de diferenças: 6", "UI counts individual differing bytes (tela: " + total.Text + ")");
         var grid = (DataGridView)typeof(MainForm).GetField("grid", flags)!.GetValue(form)!;
         Assert(grid.Rows.Count == 4, "UI groups 6 differences into 4 intervals");
