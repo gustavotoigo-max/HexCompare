@@ -12,10 +12,10 @@
 ; instaladas no mesmo computador. A Datarestore mantém o AppId e a pasta de antes, para atualizar as instalações existentes.
 #if MyAppMarca == "datarestore"
   #define MyAppId "{{C9F6E377-955B-44CE-A1AC-9D5E1AE9AA34}"
-  #define MyAppDir "{localappdata}\Programs\{#MyAppName}"
+  #define MyAppDir "{localappdata}\Programs\" + MyAppName
 #else
   #define MyAppId "{{C8A6C50F-30A4-4740-99A3-590E774C535B}"
-  #define MyAppDir "{localappdata}\Programs\Nexotool\{#MyAppName}"
+  #define MyAppDir "{localappdata}\Programs\Nexotool\" + MyAppName
 #endif
 
 [Setup]
