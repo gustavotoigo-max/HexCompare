@@ -174,7 +174,12 @@ internal static class Tests
         }
         var task = (Task)typeof(MainForm).GetMethod("CompareAsync", flags)!.Invoke(form, null)!;
         var limit = DateTime.UtcNow.AddSeconds(20);
-        while (!task.IsCompleted && DateTime.UtcNow < limit) { Application.DoEvents(); Thread.Sleep(10); }
+        while (!task.IsCompleted && DateTime.UtcNow < limit)
+        {
+            var antes = DateTime.UtcNow;
+            Application.DoEvents(); Thread.Sleep(10);
+            if (DateTime.UtcNow - antes > TimeSpan.FromSeconds(1)) Console.WriteLine($"Aviso: a janela ficou {(DateTime.UtcNow - antes).TotalSeconds:0.0} s sem responder.");
+        }
         Assert(task.IsCompletedSuccessfully, "UI comparison completes");
         var status = (Label)typeof(MainForm).GetField("status", flags)!.GetValue(form)!;
         Assert(status.Text == "Arquivos diferentes", "UI result");

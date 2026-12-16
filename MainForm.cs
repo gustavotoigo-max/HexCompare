@@ -40,13 +40,17 @@ internal static class Grade
     /// <summary>A grade ocupa a altura que sobra na página (no mínimo 240), sem rolar a página.</summary>
     public static void Preencher(Pilha pagina, Control painel)
     {
+        bool ajustando = false;
         void Ajustar()
         {
-            if (pagina.Parent is not { } rolagem || !rolagem.Visible) return;
+            if (ajustando || pagina.Parent is not { } rolagem || !rolagem.Visible) return;
+            // altura externa da rolagem: não muda quando a barra de rolagem aparece ou some (sem vai e vem)
             int margens = (int)Padrao.Item(0, "conteudo", "margem") + (int)Padrao.Item(2, "conteudo", "margem");
             int resto = pagina.Height - painel.Height;
-            int altura = Math.Max(240, rolagem.ClientSize.Height - margens - resto);
-            if (altura != painel.Height) painel.Height = altura;
+            int altura = Math.Max(240, rolagem.Height - margens - resto - 1);
+            if (altura == painel.Height) return;
+            ajustando = true;
+            try { painel.Height = altura; } finally { ajustando = false; }
         }
         if (pagina.Parent is { } r) { r.Resize += (_, _) => Ajustar(); r.VisibleChanged += (_, _) => Ajustar(); }
         pagina.SizeChanged += (_, _) => Ajustar();
