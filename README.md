@@ -7,7 +7,7 @@ O programa segue o padrão de janela comum aos softwares Nexotool e Datarestore 
 - **Nexotool** (`-p:Marca=nexotool`, padrão): vai para o site Nexotool.
 - **Datarestore** (`-p:Marca=datarestore`): fica neste repositório; atualiza pelos releases `vX.Y.Z` daqui.
 
-As duas se atualizam sozinhas (faixa abaixo do cabeçalho). O ícone de cada versão fica em `icones/<marca>.ico`.
+Só a Nexotool pede licença (conta do site com licença do produto `hexcompare`, liberada por cupom); a Datarestore abre livre. As duas se atualizam sozinhas (faixa abaixo do cabeçalho). O ícone de cada versão fica em `icones/<marca>.ico`.
 
 ## Abrir
 
