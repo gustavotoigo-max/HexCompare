@@ -7,6 +7,9 @@ internal static class Program
     /// <summary>Repositório público dos instaladores da versão Datarestore (releases vX.Y.Z com HexCompare-Setup.exe).</summary>
     internal const string RepositorioDatarestore = "gustavotoigo-max/HexCompare";
 
+    /// <summary>Id do produto no site Nexotool (lib/products.js e npap.product).</summary>
+    internal const string Produto = "hexcompare";
+
     /// <summary>
     /// "--captura arquivo.png [claro|escuro] [demo]" salva a imagem da janela e fecha (usado no CI para conferir as duas marcas).
     /// </summary>
@@ -23,6 +26,10 @@ internal static class Program
         {
             if (args.Contains("demo")) Captura.Demonstrar(janela);
             Captura.Preparar(janela, args[i + 1]);
+        }
+        else
+        {
+            janela.ExigirLicenca(Produto); // só na versão Nexotool: conta do site com licença ativa (cupom)
         }
         Application.Run(janela);
     }
