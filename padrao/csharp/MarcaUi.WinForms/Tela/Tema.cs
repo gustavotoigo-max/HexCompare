@@ -42,7 +42,8 @@ public static class Tema
         Marca = Padrao.Carregar(EscuroAgora());
     }
 
-    public static void Definir(Modo modo)
+    /// <param name="aplicar">false: só troca as cores (o programa reaplica nos seus controles; usado por quem tem tema próprio).</param>
+    public static void Definir(Modo modo, bool aplicar = true)
     {
         Escolha = modo;
         try
@@ -52,7 +53,7 @@ public static class Tema
         }
         catch { }
         Marca = Padrao.Carregar(EscuroAgora());
-        foreach (Form f in Application.OpenForms) Aplicar(f);
+        if (aplicar) foreach (Form f in Application.OpenForms) Aplicar(f);
         Mudou?.Invoke();
     }
 
