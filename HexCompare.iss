@@ -1,8 +1,8 @@
 ; Compile após publicar o aplicativo na pasta app (dotnet publish -p:Marca=<marca> -o app): veja README.md.
-; Versão e marca podem vir da linha de comando: ISCC /DMyAppVersion=1.0.1 /DMyAppMarca=nexotool HexCompare.iss
+; Versão e marca podem vir da linha de comando: ISCC /DMyAppVersion=1.0.2 /DMyAppMarca=nexotool HexCompare.iss
 #define MyAppName "HexCompare"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.1"
+  #define MyAppVersion "1.0.2"
 #endif
 #ifndef MyAppMarca
   #define MyAppMarca "nexotool"

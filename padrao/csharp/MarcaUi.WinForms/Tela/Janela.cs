@@ -102,8 +102,8 @@ public class JanelaPadrao : Form
     private void AtualizarMenu() => Menu.Visible = Menu.Quantidade >= 2 && _licenca is not { Visible: true };
 
     /// <summary>
-    /// Só na versão Nexotool: cobre o menu e as páginas até a licença do site ficar ativa (login pelo navegador,
-    /// licença liberada por cupom). Na Datarestore não faz nada. Chame antes de mostrar a janela.
+    /// Só na versão Nexotool: cobre o menu e as páginas até a licença do site ficar ativa (ativação com e-mail e chave
+    /// do site, licença liberada por cupom). Na Datarestore não faz nada. Chame antes de mostrar a janela.
     /// </summary>
     public void ExigirLicenca(string produtoId)
     {
@@ -116,10 +116,10 @@ public class JanelaPadrao : Form
     }
 
     /// <summary>Licença liberada agora (sempre true na Datarestore). Confira antes de operações protegidas.</summary>
-    public bool LicencaLiberada => _licenca is null || _licenca.Guarda.IsAuthorized;
+    public bool LicencaLiberada => _licenca is null || _licenca.Guarda.Autorizada;
 
-    /// <summary>Guarda de licença (null na Datarestore ou antes de <see cref="ExigirLicenca"/>).</summary>
-    public Licenca.LicenseGuard? GuardaLicenca => _licenca?.Guarda;
+    /// <summary>Licença do site (null na Datarestore ou antes de <see cref="ExigirLicenca"/>).</summary>
+    public Licenca.LicencaSite? GuardaLicenca => _licenca?.Guarda;
 
     private void MostrarSecao(int i)
     {
