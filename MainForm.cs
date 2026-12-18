@@ -275,6 +275,7 @@ public sealed class MainForm : JanelaPadrao
 
     internal async Task CompareAsync()
     {
+        if (!ConfirmarLicenca()) return; // confere de novo a licença (sem rede) antes de comparar
         Reset(); busy = true; cancellation = new CancellationTokenSource(); UpdateButtons();
         status.Text = "Comparando e calculando o SHA-256…"; Definir(Estado.Andamento);
         Rodape.Status.Text = "Comparando…";
@@ -335,6 +336,7 @@ public sealed class MainForm : JanelaPadrao
     private async Task ExportAsync()
     {
         if (result == null) return;
+        if (!ConfirmarLicenca()) return;
         using var dialog = new SaveFileDialog { Title = "Salvar o relatório num arquivo novo", Filter = "Relatório CSV (*.csv)|*.csv", FileName = $"comparacao-{DateTime.Now:yyyyMMdd-HHmmss}.csv", OverwritePrompt = false };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         if (File.Exists(dialog.FileName)) { Dialogo.Aviso(this, "Arquivo já existe", "Escolha um nome novo, para o arquivo existente ser preservado."); return; }
