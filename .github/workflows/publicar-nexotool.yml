@@ -48,6 +48,11 @@ jobs:
           choco install innosetup -y --no-progress
           dotnet publish HexCompare.csproj -c Release -p:Marca=nexotool -o app
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # ofusca o programa e a biblioteca do padrão (licença) antes de empacotar
+          ./padrao/csharp/ofuscar.ps1 -Pasta app -Arquivos HexCompare.dll, MarcaUi.WinForms.dll
+          $p = Start-Process "app/HexCompare.exe" -ArgumentList @("--captura", "$PWD/conferir.png", "claro", "demo") -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "o programa ofuscado não abriu" }
+          if (-not (Test-Path conferir.png)) { throw "o programa ofuscado não gerou a captura" }
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$env:VERSAO" "/DMyAppMarca=nexotool" HexCompare.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force publicar | Out-Null

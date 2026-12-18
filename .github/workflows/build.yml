@@ -25,6 +25,8 @@ jobs:
           foreach ($marca in "nexotool", "datarestore") {
             dotnet build HexCompare.csproj -c Release -p:Marca=$marca -o "saida/$marca" -warnaserror
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            # a versão Nexotool sai ofuscada (igual ao instalador): as capturas conferem que ela abre e compara
+            if ($marca -eq "nexotool") { ./padrao/csharp/ofuscar.ps1 -Pasta "saida/$marca" -Arquivos HexCompare.dll, MarcaUi.WinForms.dll }
             foreach ($tema in "claro", "escuro", "demo") {
               $extra = if ($tema -eq "demo") { @("claro", "demo") } else { @($tema) }
               $argv = @("--captura", "$PWD/capturas-ci/hexcompare-$marca-$tema.png") + $extra
